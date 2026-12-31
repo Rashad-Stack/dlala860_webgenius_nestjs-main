@@ -1,0 +1,12 @@
+// Chat participants (with admin flag for groups)
+model ChatParticipant {
+  chatId   String
+  userId   String
+  joinedAt DateTime @default(now()) @db.Timestamptz
+  isAdmin  Boolean  @default(false)
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id])
+
+  @@id([chatId, userId])
+}

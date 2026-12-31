@@ -1,0 +1,205 @@
+model User {
+  id           String @id @default(uuid())
+  name         String
+  email        String @unique
+  username     String @unique
+  passwordHash String
+
+  // Profile Info
+  // firstName      String?
+  // lastName       String?
+  dateOfBirth DateTime?
+  country     String?
+  countryFlag String?
+  studyField  String?
+  avatarUrl   String?  
+  bio         String?   @db.Text // Use Text for longer content
+
+  // Status & Role
+  role          UserRole      @default(USER)
+  accountStatus AccountStatus @default(ACTIVE)
+  isVerified    Boolean       @default(false) // Email verification
+
+  // Settings
+  timezone         String?
+  language         String? @default("en") // User preferred language
+  stripeCustomerId String? // Stripe customer ID for payments
+
+  // Tracking
+  lastSeenAt   DateTime?
+  lastActiveAt DateTime? // Different from lastSeenAt (activity vs presence)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  deletedAt    DateTime? // Soft delete support
+
+  // Relations (keep as is, but organized)
+  createdRooms    Room[]               @relation("RoomCreator")
+  roomMemberships RoomMembership[]     @relation("UserRoomMemberships")
+  roomRequests    RequestPrivateRoom[] @relation("UserRoomRequests")
+  studySessions   StudySession[]       @relation("UserStartedSessions")
+  // sessionParticipations  SessionParticipation[]     @relation("UserSessionParticipations")
+  goals           Goal[]               @relation("UserGoals")
+  goalProgress    GoalProgress[]       @relation("UserGoalProgress")
+  // tasks                  Task[]                     @relation("UserTasks")
+  taskAssignments TaskAssignee[]       @relation("UserTaskAssignments")
+  taskCompletions TaskCompletion[]     @relation("UserTaskCompletions")
+
+  // Friendship Relations (optimized naming)
+  sentFriendRequests     Friendship[] @relation("SentFriendRequests")
+  receivedFriendRequests Friendship[] @relation("ReceivedFriendRequests")
+  // friends                Friendship[]               @relation("UserFriends")
+  blockedUsers           UserBlock[]  @relation("BlockedUsers")
+  blockedByUsers         UserBlock[]  @relation("BlockedByUsers")
+
+  sentMessages       Message[]          @relation("SentMessages")
+  receivedMessages   Message[]          @relation("ReceivedMessages")
+  chats              ChatParticipant[]
+  notifications      UserNotification[]
+  preference         UserPreference?
+  privacy            UserPrivacy?
+  subscriptions      UserSubscription[]
+  achievements       UserAchievement[]
+  metrics            UserMetric[]
+  leaderboardEntries LeaderboardEntry[] @relation("UserLeaderboardEntries")
+  deviceTokens       UserDeviceToken[]
+  presence           UserPresence?
+  recommendations    AiRecommendation[]
+  aiCoachSessions    AiCoachSession[]   @relation("UserAiCoachSessions")
+  aiCoachMessages    AiCoachMessage[]   @relation("UserAiCoachMessages")
+  supportTickets     SupportTicket[]    @relation("UserSupportTickets")
+  messageReads       MessageRead[]
+
+  // Indexes for optimization
+  @@index([email])
+  @@index([username])
+  @@index([accountStatus, deletedAt]) // For active users query
+  @@index([country, studyField]) // For suggestions
+  @@index([lastSeenAt]) // For activity queries
+  @@index([createdAt])
+  @@map("users") // Better table naming convention
+}
+
+model UserMetric {
+  id          String     @id @default(uuid())
+  userId      String
+  periodType  PeriodType
+  periodStart DateTime
+  periodEnd   DateTime?
+
+  // Study metrics
+  totalFocusMinutes Int @default(0)
+  sessionsCompleted Int @default(0)
+
+  // Task metrics
+  tasksCompleted Int @default(0)
+  tasksCreated   Int @default(0) // New field
+
+  // Goal metrics
+  goalsCompleted Int @default(0) // New field
+  goalsActive    Int @default(0) // New field
+
+  // Leaderboard metrics
+  streakLength Int   @default(0)
+  rankPosition Int?
+  score        Float @default(0)
+
+  // Additional leaderboard factors
+  consistencyScore  Float @default(0) // New field - measures regular activity
+  productivityScore Float @default(0) // New field - tasks completed vs created
+  engagementScore   Float @default(0) // New field - overall engagement
+
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodType, periodStart])
+  @@index([periodType, periodStart, score]) // For leaderboard queries
+  @@index([userId, periodType, periodStart])
+  @@index([score, periodType]) // Global leaderboard
+  @@index([rankPosition, periodType]) // Rank-based queries
+  @@map("user_metrics")
+}
+
+model UserBlock {
+  id            String @id @default(uuid())
+  blockerId     String
+  blockedUserId String
+
+  // Additional fields
+  reason        String? @db.Text
+  reportType    String? // SPAM, HARASSMENT, etc.
+  isAutoBlocked Boolean @default(false) // System-generated block
+
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  expiresAt DateTime? // Temporary blocks
+
+  blocker     User @relation("BlockedUsers", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedUser User @relation("BlockedByUsers", fields: [blockedUserId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedUserId])
+  // Indexes
+  @@index([blockerId])
+  @@index([blockedUserId])
+  @@index([expiresAt]) // For cleanup jobs
+  @@map("user_blocks")
+}
+
+model UserNotification {
+  id         String           @id @default(uuid())
+  userId     String
+  type       NotificationType @default(SYSTEM)
+  title      String
+  body       String
+  entityType String?
+  entityId   String?
+  data       Json?
+  readAt     DateTime?
+  createdAt  DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, createdAt])
+}
+
+model UserPreference {
+  userId               String   @id
+  studyReminderEnabled Boolean  @default(true)
+  goalAlertsEnabled    Boolean  @default(true)
+  breakReminderEnabled Boolean  @default(true)
+  darkModeDefault      Boolean  @default(false)
+  defaultFocusMinutes  Int      @default(25)
+  defaultBreakMinutes  Int      @default(5)
+  dailyReminderAt      String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model UserPrivacy {
+  userId                String            @id
+  messagingVisibility   PrivacyVisibility @default(EVERYONE)
+  groupInviteVisibility PrivacyVisibility @default(EVERYONE)
+  profileVisibility     PrivacyVisibility @default(EVERYONE)
+  ageVisibility         PrivacyVisibility @default(EVERYONE)
+  countryVisibility     PrivacyVisibility @default(EVERYONE)
+  studyFieldVisibility  PrivacyVisibility @default(EVERYONE)
+  updatedAt             DateTime          @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model UserAchievement {
+  id            String      @id @default(uuid())
+  userId        String
+  achievementId String
+  unlockedAt    DateTime    @default(now())
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement   Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@index([userId])
+  @@index([achievementId])
+}

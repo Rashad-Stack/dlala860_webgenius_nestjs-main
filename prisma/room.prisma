@@ -1,0 +1,61 @@
+model Room {
+  id           String      @id @default(uuid())
+  creatorId    String
+  name         String
+  topic        String?
+  description  String?
+  privacy      RoomPrivacy @default(PUBLIC)
+  roomType     RoomType    @default(GROUP_STUDY)
+  capacity     Int         @default(0)
+  accessCode   String?
+  thumbnailUrl String?
+  isFeatured   Boolean?    @default(false)
+  isDeleted    Boolean?    @default(false)
+  focusMinutes Int         @default(0)
+  breakMinutes Int?        @default(0)
+  metadata     Json?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  deletedAt    DateTime?
+
+  creator              User                  @relation("RoomCreator", fields: [creatorId], references: [id])
+  memberships          RoomMembership[]      @relation("RoomMemberships")
+  requests             RequestPrivateRoom[]  @relation("RoomRequests")
+  studySessions        StudySession[]        @relation("RoomSessions")
+  goals                Goal[]                @relation("RoomGoals")
+  aiCoachSessions      AiCoachSession[]      @relation("RoomAiCoachSessions")
+  leaderboardSnapshots LeaderboardSnapshot[] @relation("RoomLeaderboardSnapshots")
+  tasks                Task[]                @relation("RoomTasks")
+  chats                Chat[]
+  messages             Message[]
+  messageReads         MessageRead[]
+}
+
+model RoomMembership {
+  id        String           @id @default(uuid())
+  roomId    String
+  userId    String
+  role      MembershipRole   @default(MEMBER)
+  status    MembershipStatus @default(ACTIVE)
+  joinedAt  DateTime?        @default(now())
+  leftAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  room Room @relation("RoomMemberships", fields: [roomId], references: [id])
+  user User @relation("UserRoomMemberships", fields: [userId], references: [id])
+
+  @@unique([roomId, userId])
+}
+
+model RequestPrivateRoom {
+  id        String         @id @default(uuid())
+  userId    String
+  roomId    String
+  role      MembershipRole @default(MEMBER)
+  createdAt DateTime       @default(now())
+
+  room Room @relation("RoomRequests", fields: [roomId], references: [id])
+  user User @relation("UserRoomRequests", fields: [userId], references: [id])
+
+  @@unique([userId, roomId])
+}

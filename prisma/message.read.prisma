@@ -1,0 +1,15 @@
+model MessageRead {
+  id        String   @id @default(uuid())
+  userId    String
+  messageId String
+  chatId    String?
+  roomId    String?
+  readAt    DateTime @default(now()) @db.Timestamptz
+
+  user    User    @relation(fields: [userId], references: [id])
+  message Message @relation(fields: [messageId], references: [id])
+  chat    Chat?   @relation(fields: [chatId], references: [id])
+  room    Room?   @relation(fields: [roomId], references: [id])
+
+  @@unique([userId, messageId])
+}

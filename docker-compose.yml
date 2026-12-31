@@ -1,0 +1,33 @@
+services:
+  app:
+    container_name: the_virtual_study_hall_server
+    build: .
+    ports:
+      - "5050:5050"
+    environment:
+      - PORT=5050
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://admin:root@postgres_container:5432/dlala_webgenius_nestjs?schema=public
+      - DEFAULT_AVATAR_URL=http://minio_container:9000/my-bucket/1767648133257-roundlogo.png
+      - MINIO_BUCKET_NAME=my-bucket
+      - MINIO_ENDPOINT=http://minio_container:9000  # Keep as-is, this is correct
+      - MINIO_ACCESS_KEY_ID=minioadmin
+      - MINIO_SECRET_ACCESS_KEY=minioadmin123  # Fixed - was pointing to localhost before
+      - DEFAULT_ADMIN_EMAIL=admin@admin.com
+      - DEFAULT_ADMIN_PASSWORD=admin
+      - ADMIN_SESSION_SECRET=tCiWm5YSi5cZ2iQrjWxIIvrtNwerh2V6E3uHlZNiU1qgHH5V3hzRarP40GFvraZ3IkuqOKoPz1JNh9jCnqMOvUlo9SKIujiyFFlXPhOE1xVv4jD22aLYqNT31PwDnMPjfJdUQLyuDuYIRyVys2mc4CtX0796z4tSrInVQVRUn4EDY1GaTwxqJZkzGCnQaYUCL01mcJz2zmgfwfPjX7yp8aawWQXED4yDYmoFWhlhV1nY1aIPv4Yqj8V4XvDfSSTmNznm37THyrRsdfzgwkxiWr0PPunhxyBoKybX1CIspDo5rG5CGZEqrKYjepME8
+      - ADMIN_COOKIE_PASSWORD=wkxiWr0PPunhxyBoKybX1CIspDo5rG5CGZEqrKYjepME8
+      - BCRYPT_SALT_OR_ROUNDS=10
+      - JWT_SECRET=secret
+      - STREAM_API_KEY=98w94zaw8d8w
+      - STREAM_SECRET=yznzmsettxc6hb7n74fng992vqjwermbf5g3prufampzc6tt8m9r2mu7qefgxkkh
+      - STRIPE_SECRET_KEY=sk_test_your_stripe_secret_key_here
+      - STRIPE_PUBLISHABLE_KEY=pk_test_51SfMvyAjmiAIHIeDpyPq1qnANL54oUKKN1HUAfj7JL2xh6g4bjh737Zmm6BnRrIxN2lYDS1i1AmvMr565aFvqRN30059uFM2aO
+      - STRIPE_WEBHOOK_SECRET=whsec_Vu6QhYv2SvrUjGZvyQGyroNSnR84zqiN
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    external: true

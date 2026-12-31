@@ -1,0 +1,215 @@
+enum UserRole {
+  USER
+  MODERATOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+}
+
+enum RoomPrivacy {
+  PUBLIC
+  PRIVATE
+}
+
+enum RoomType {
+  SOLO_STUDY
+  OPEN_STUDY
+  GROUP_STUDY
+  POMODORO
+}
+
+enum MembershipRole {
+  OWNER
+  ADMIN
+  MEMBER
+  GUEST
+}
+
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  BANNED
+  LEFT
+}
+
+enum SessionType {
+  FOCUS
+  POMODORO
+  OPEN_SESSION
+  GROUP_SESSION
+}
+
+enum SessionStatus {
+  SCHEDULED
+  LIVE
+  COMPLETED
+  CANCELED
+}
+
+enum GoalStatus {
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+
+enum GoalProgressStatus {
+  COMPLETED
+  IN_PROGRESS
+}
+
+enum GoalVisibility {
+  PRIVATE
+  ROOM
+  PUBLIC
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum TaskAssignmentStatus {
+  ASSIGNED
+  ACCEPTED
+  DECLINED
+  COMPLETED
+}
+
+enum ConversationType {
+  DIRECT
+  GROUP
+  ROOM
+}
+
+enum ConversationRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum MessageType {
+  TEXT
+  SYSTEM
+  ATTACHMENT
+}
+
+enum NotificationType {
+  FOLLOW_REQUEST
+  STUDY_REMINDER
+  DAILY_MOTIVATION
+  TASK_COMPLETED
+  SESSION_REMINDER
+  ACHIEVEMENT_UNLOCKED
+  SUBSCRIPTION_ALERT
+  SYSTEM
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INACTIVE
+}
+
+enum BillingCycle {
+  MONTH
+  YEAR
+}
+
+enum PeriodType {
+  DAILY
+  WEEKLY
+  MONTHLY
+  ALL_TIME
+}
+
+enum PrivacyVisibility {
+  EVERYONE
+  MEMBERS
+  FRIENDS
+  ONLY_ME
+}
+
+enum SenderType {
+  USER
+  AI
+  SYSTEM
+}
+
+enum PaymentStatus {
+  SUCCESS
+  PENDING
+  FAILED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  STRIPE
+  PAYPAL
+  APP_STORE
+  PLAY_STORE
+  MANUAL
+}
+
+enum DevicePlatform {
+  IOS
+  ANDROID
+  WEB
+  DESKTOP
+  UNKNOWN
+}
+
+enum PresenceStatus {
+  OFFLINE
+  ONLINE
+  AWAY
+  FOCUS
+  DO_NOT_DISTURB
+}
+
+enum FriendshipStatus {
+  PENDING // Initial request
+  ACCEPTED // Friends
+  DECLINED // Request declined
+  BLOCKED // One blocked the other (alternative: use UserBlock only)
+  UNFRIENDED // Were friends, no longer (for history)
+}
+
+enum TicketStatus {
+  OPEN
+  PENDING
+  CLOSED
+}
+
+enum AiRecommendationSource {
+  GOAL_PROGRESS
+  SESSION_SUMMARY
+  STREAK
+  ANALYTICS
+  COACH_FEEDBACK
+}
+
+enum ChatType {
+  direct
+  group
+}
+
+enum MediaType {
+  VIDEO
+  IMAGE
+}

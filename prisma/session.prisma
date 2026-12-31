@@ -1,0 +1,38 @@
+model StudySession {
+  id            String        @id @default(uuid())
+  roomId        String
+  startedById   String
+  sessionType   SessionType   @default(FOCUS)
+  status        SessionStatus @default(SCHEDULED)
+  focusMinutes  Int           @default(0)
+  startedAt     DateTime      @default(now())
+  endedAt       DateTime?
+  summary       String?
+  metadata      Json?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  room      Room               @relation("RoomSessions", fields: [roomId], references: [id])
+  startedBy User               @relation("UserStartedSessions", fields: [startedById], references: [id])
+  goals     GoalProgress[]     @relation("SessionGoals")
+  tasks     TaskCompletion[]   @relation("SessionTasks")
+  // participations SessionParticipation[] @relation("SessionParticipationRecords")
+
+  @@unique([roomId, startedById])
+}
+
+// model SessionParticipation {
+//   id              String        @id @default(uuid())
+//   studySessionId  String
+//   userId          String
+//   joinedAt        DateTime      @default(now())
+//   leftAt          DateTime?
+//   focusMinutes    Int           @default(0)
+//   tasksCompleted  Int           @default(0)
+//   notes           String?
+
+//   studySession StudySession @relation("SessionParticipationRecords", fields: [studySessionId], references: [id])
+//   user         User         @relation("UserSessionParticipations", fields: [userId], references: [id])
+
+//   @@unique([studySessionId, userId])
+// }

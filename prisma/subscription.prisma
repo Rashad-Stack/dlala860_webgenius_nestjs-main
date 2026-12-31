@@ -1,0 +1,59 @@
+model SubscriptionPlan {
+  id                    String   @id @default(uuid())
+  code                  String   @unique
+  title                 String
+  subtitle              String
+  price                 Float
+  period                String
+  badge                 String?
+  second_badge          String?
+  features              String[]
+  buttonText            String
+  isActive              Boolean  @default(true)
+  stripePriceIdMonth    String?
+  stripePriceIdYear     String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  subscriptions UserSubscription[]
+}
+
+model UserSubscription {
+  id                   String             @id @default(uuid())
+  userId               String
+  planId               String
+  stripeSubscriptionId String?   @unique
+  stripePriceId        String?
+  status               SubscriptionStatus @default(TRIALING)
+  billingCycle         BillingCycle       @default(MONTH)
+  startedAt            DateTime           @default(now())
+  trialEndsAt          DateTime?
+  renewsAt             DateTime?
+  canceledAt           DateTime?
+  paymentReference     String?
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  user         User                 @relation(fields: [userId], references: [id])
+  plan         SubscriptionPlan     @relation(fields: [planId], references: [id])
+  transactions PaymentTransaction[]
+
+  @@index([userId])
+}
+
+model PaymentTransaction {
+  id                 String          @id @default(uuid())
+  userSubscriptionId String
+  amount             Decimal         @db.Decimal(10, 2)
+  currency           String          @default("USD")
+  status             PaymentStatus   @default(PENDING)
+  provider           PaymentProvider @default(STRIPE)
+  externalId         String?
+  processedAt        DateTime?
+  failureReason      String?
+  createdAt          DateTime        @default(now())
+
+  subscription UserSubscription @relation(fields: [userSubscriptionId], references: [id])
+
+  @@index([userSubscriptionId, createdAt])
+}

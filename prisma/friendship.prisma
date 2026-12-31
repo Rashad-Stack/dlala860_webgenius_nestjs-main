@@ -1,0 +1,31 @@
+model Friendship {
+  id           String           @id @default(uuid())
+  requesterId  String
+  addresseeId  String
+  status       FriendshipStatus @default(PENDING)
+  
+  // Timestamps
+  requestedAt  DateTime         @default(now())
+  respondedAt  DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  
+  // Metadata (optional, for analytics)
+  source       String?          // How they connected: ROOM, SEARCH, SUGGESTION
+  message      String?          @db.Text // Optional friend request message
+  
+  // Relations
+  requester User @relation("SentFriendRequests", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("ReceivedFriendRequests", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  // Constraints
+  @@unique([requesterId, addresseeId])
+  
+  // Strategic Indexes
+  @@index([requesterId, status]) // Get all my requests by status
+  @@index([addresseeId, status]) // Get all requests to me by status
+  @@index([status, requestedAt]) // Admin queries
+  @@index([requesterId, addresseeId, status]) // Composite for check queries
+  
+  @@map("friendships")
+}

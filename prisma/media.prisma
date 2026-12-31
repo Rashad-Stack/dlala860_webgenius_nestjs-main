@@ -1,0 +1,11 @@
+model Media {
+  id     String    @id @default(uuid())
+  url    String
+  type   MediaType
+  chatId String
+
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@unique([chatId, url]) // Ensures unique URL per post
+  @@index([chatId])
+}

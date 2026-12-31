@@ -1,0 +1,51 @@
+model Goal {
+  id              String        @id @default(uuid())
+  creatorId       String
+  roomId          String
+  // studySessionId  String?
+  title           String
+  topic           String?
+  category        String?
+  targetSessions  Int?
+  targetMinutes   Int?
+  dueAt           DateTime?
+  status          GoalStatus     @default(ACTIVE)
+  visibility      GoalVisibility @default(ROOM)
+  description     String?        @db.Text
+  metadata        Json?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+
+  creator         User              @relation("UserGoals", fields: [creatorId], references: [id], onDelete: Cascade)
+  room            Room?             @relation("RoomGoals", fields: [roomId], references: [id], onDelete: Cascade)
+  progress        GoalProgress[]    @relation("GoalProgressEntries")  
+  // tasks           Task[]            @relation("GoalTasks")
+  aiCoachSessions AiCoachSession[]  @relation("GoalAiCoachSessions")
+
+  // Indexes for performance
+  @@index([creatorId, status])
+  @@index([roomId, status])
+  @@index([status, dueAt])
+  @@index([creatorId, visibility])
+  
+  @@map("goals")
+}
+
+model GoalProgress {
+  id                 String               @id @default(uuid())
+  goalId             String
+  userId             String
+  studySessionId     String
+  status             GoalProgressStatus   @default(IN_PROGRESS)
+  completedTasks     Int                  @default(0)
+  lastUpdatedAt      DateTime             @default(now())
+
+  goal            Goal              @relation("GoalProgressEntries", fields: [goalId], references: [id], onDelete: Cascade)
+  user            User              @relation("UserGoalProgress", fields: [userId], references: [id], onDelete: Cascade)
+  studySessions   StudySession?     @relation("SessionGoals", fields: [studySessionId], references: [id])
+
+  @@unique([goalId, userId])
+  @@index([userId, lastUpdatedAt])
+  
+  @@map("goal_progress")
+}

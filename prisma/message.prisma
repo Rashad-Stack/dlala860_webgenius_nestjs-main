@@ -1,0 +1,24 @@
+model Message {
+  id         String        @id @default(uuid())
+  content    String
+  files      Json?
+  chatId     String?
+  roomId     String?
+  senderId   String
+  receiverId String?
+  createdAt  DateTime      @default(now()) @db.Timestamptz
+  updatedAt  DateTime      @updatedAt @db.Timestamptz
+  isRead     Boolean       @default(false)
+  reads      MessageRead[]
+
+  // Relations
+  chat     Chat? @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  room     Room? @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender   User  @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User? @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([chatId, roomId])
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([createdAt])
+}
